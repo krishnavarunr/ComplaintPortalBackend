@@ -5,8 +5,10 @@ import jakarta.validation.constraints.NotNull;
 
 public class SearchComplaintsRequest {
 
-    @NotBlank
+
     private String emailId;
+
+    @NotBlank
     private String query;
 
     SearchComplaintsRequest(){}

@@ -7,6 +7,7 @@ import org.example.complaintportal.model.User;
 import org.example.complaintportal.payload.*;
 import org.example.complaintportal.repository.ComplaintRepository;
 import org.example.complaintportal.repository.UserRepository;
+import org.example.complaintportal.service.ComplaintService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +16,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @RestController
 @CrossOrigin(origins = "*")
@@ -28,6 +28,9 @@ public class ComplaintController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private ComplaintService complaintService;
 
 
     @PostMapping("/complaint")
@@ -93,121 +96,157 @@ public class ComplaintController {
 
     @GetMapping("/complaint/{email_id}")
     //TODO: this should only work if user authenticated
-    public ResponseEntity<?> getComplaintsByUserId(@PathVariable String email_id) {
-        List<Complaint> complaints = complaintRepository.findAllByUserEmailId(email_id);
+    public PagedResponse<Complaint> getComplaintsByUserId(@PathVariable String email_id,
+                                                          @RequestParam(value = "page", defaultValue = "0") int page) {
 
-        if(complaints.isEmpty()){
-            return new ResponseEntity<>(new ApiResponse(false, "No complaints found"), HttpStatus.NOT_FOUND);
-        }
-
-        return ResponseEntity.ok(complaints);
+        return complaintService.getComplaintsByUserId(page, email_id);
     }
+
+//    GetMapping("/complaint/{email_id}")
+//    //TODO: this should only work if user authenticated
+//    public ResponseEntity<?> getComplaintsByUserId(@PathVariable String email_id) {
+//        List<Complaint> complaints = complaintRepository.findAllByUserEmailId(email_id);
+//
+//        if(complaints.isEmpty()){
+//            return new ResponseEntity<>(new ApiResponse(false, "No complaints found"), HttpStatus.NOT_FOUND);
+//        }
+//
+//        return ResponseEntity.ok(complaints);
+//    }
 
     @PostMapping("/complaint/search")
-    public ResponseEntity<?> searchComplaintsByUserId(@RequestBody @Valid SearchComplaintsRequest data){
+    public PagedResponse<Complaint> searchComplaintsByUserId(@RequestBody @Valid SearchComplaintsRequest data,
+                                                             @RequestParam(value = "page", defaultValue = "0") int page){
 
-        List<Complaint> complaints = complaintRepository.findAllByUserEmailId(data.getEmailId());
-
-
-        if(complaints.isEmpty()){
-            return new ResponseEntity<>(new ApiResponse(false, "No complaints found"), HttpStatus.NOT_FOUND);
-        }
 
         String query = data.getQuery().toLowerCase();
-        List<Complaint> resultComplaints = complaints.stream()
-                .filter( c ->
-                        c.getCategory().name().toLowerCase().contains(query)||
-                        c.getComplaintDescription().toLowerCase().contains(query) ||
-                        c.getStatus().name().toLowerCase().contains(query) ||
-                        c.getBlock().name().toLowerCase().contains(query) ||
-                        String.valueOf(c.getRoomNo()).contains(query)
-                ).toList();
+        String emailId = data.getEmailId();
 
-        return ResponseEntity.ok(resultComplaints);
+        return complaintService.searchComplaintsByUserId(page, emailId, query);
     }
 
+//    @PostMapping("/complaint/search")
+//    public ResponseEntity<?> searchComplaintsByUserId(@RequestBody @Valid SearchComplaintsRequest data){
+//
+//        List<Complaint> complaints = complaintRepository.findAllByUserEmailId(data.getEmailId());
+//
+//
+//        if(complaints.isEmpty()){
+//            return new ResponseEntity<>(new ApiResponse(false, "No complaints found"), HttpStatus.NOT_FOUND);
+//        }
+//
+//        String query = data.getQuery().toLowerCase();
+//        List<Complaint> resultComplaints = complaints.stream()
+//                .filter( c ->
+//                        c.getCategory().name().toLowerCase().contains(query)||
+//                                c.getComplaintDescription().toLowerCase().contains(query) ||
+//                                c.getStatus().name().toLowerCase().contains(query) ||
+//                                c.getBlock().name().toLowerCase().contains(query) ||
+//                                String.valueOf(c.getRoomNo()).contains(query)
+//                ).toList();
+//
+//        return ResponseEntity.ok(resultComplaints);
+//    }
 
 
     @GetMapping("/fetchAllComplaints")
     //TODO: this should only work if manager authenticated
-    public ResponseEntity<?> fetchAll() {
-
-        List<Complaint> complaints = complaintRepository.findAll();
-
-
-        if(complaints.isEmpty()){
-            return new ResponseEntity<>(new ApiResponse(false, "No complaints found"), HttpStatus.NOT_FOUND);
-        }
-
-        List<ComplaintResponse> resultComplaints = complaints.stream()
-                .map(c -> {
-                                ComplaintResponse complaintResponse = new ComplaintResponse();
-                                complaintResponse.setId(c.getId());
-                                complaintResponse.setCategory(c.getCategory());
-                                complaintResponse.setComplaintDescription(c.getComplaintDescription());
-                                complaintResponse.setBlock(c.getBlock());
-                                complaintResponse.setRoomNo(c.getRoomNo());
-                                complaintResponse.setStatus(c.getStatus());
-                                complaintResponse.setCreatedAt(c.getCreatedAt());
-                                complaintResponse.setResolvedAt(c.getResolvedAt());
-
-                                complaintResponse.setEmailId(c.getUser().getEmailId());
-
-                                complaintResponse.setFeedback(c.getFeedback());
-                                complaintResponse.setRating(c.getRating());
-
-                                return complaintResponse;
-                }).toList();
-
-        return ResponseEntity.ok(resultComplaints);
+    public PagedResponse<ComplaintResponse> fetchAllComplaints(
+            @RequestParam(value = "page", defaultValue = "0") int page
+    ) {
+        return complaintService.fetchAllComplaints(page);
     }
+//    @GetMapping("/fetchAllComplaints")
+//    //TODO: this should only work if manager authenticated
+//    public ResponseEntity<?> fetchAllComplaints() {
+//
+//        List<Complaint> complaints = complaintRepository.findAll();
+//
+//
+//        if(complaints.isEmpty()){
+//            return new ResponseEntity<>(new ApiResponse(false, "No complaints found"), HttpStatus.NOT_FOUND);
+//        }
+//
+//        List<ComplaintResponse> resultComplaints = complaints.stream()
+//                .map(c -> {
+//                                ComplaintResponse complaintResponse = new ComplaintResponse();
+//                                complaintResponse.setId(c.getId());
+//                                complaintResponse.setCategory(c.getCategory());
+//                                complaintResponse.setComplaintDescription(c.getComplaintDescription());
+//                                complaintResponse.setBlock(c.getBlock());
+//                                complaintResponse.setRoomNo(c.getRoomNo());
+//                                complaintResponse.setStatus(c.getStatus());
+//                                complaintResponse.setCreatedAt(c.getCreatedAt());
+//                                complaintResponse.setResolvedAt(c.getResolvedAt());
+//
+//                                complaintResponse.setEmailId(c.getUser().getEmailId());
+//
+//                                complaintResponse.setFeedback(c.getFeedback());
+//                                complaintResponse.setRating(c.getRating());
+//
+//                                return complaintResponse;
+//                }).toList();
+//
+//        return ResponseEntity.ok(resultComplaints);
+//    }
 
     @PostMapping("/complaint/searchAll")
-    public ResponseEntity<?> searchAllComplaints(@RequestBody @Valid SearchComplaintsRequest data){
-
-        List<Complaint> complaints = complaintRepository.findAll();
-
-
-        if(complaints.isEmpty()){
-            return new ResponseEntity<>(new ApiResponse(false, "No complaints found"), HttpStatus.NOT_FOUND);
-        }
-
-
+    public PagedResponse<ComplaintResponse>  searchAllComplaints(@RequestBody @Valid SearchComplaintsRequest data,
+                                                                 @RequestParam(value = "page", defaultValue = "0") int page){
         String query = data.getQuery().toLowerCase();
-
-
-
-        List<ComplaintResponse> resultComplaints = complaints.stream()
-                .filter(c ->
-                        c.getCategory().name().toLowerCase().contains(query.toLowerCase()) ||
-                        c.getComplaintDescription().toLowerCase().contains(query.toLowerCase()) ||
-                        c.getStatus().name().toLowerCase().contains(query.toLowerCase()) ||
-                        c.getBlock().name().toLowerCase().contains(query.toLowerCase()) ||
-                        String.valueOf(c.getRoomNo()).contains(query))
-                .map( c -> {
-                    ComplaintResponse complaintResponse = new ComplaintResponse();
-                    complaintResponse.setId(c.getId());
-                    complaintResponse.setCategory(c.getCategory());
-                    complaintResponse.setComplaintDescription(c.getComplaintDescription());
-                    complaintResponse.setBlock(c.getBlock());
-                    complaintResponse.setRoomNo(c.getRoomNo());
-                    complaintResponse.setStatus(c.getStatus());
-                    complaintResponse.setCreatedAt(c.getCreatedAt());
-                    complaintResponse.setResolvedAt(c.getResolvedAt());
-
-                    complaintResponse.setEmailId(c.getUser().getEmailId());
-                    complaintResponse.setFeedback(c.getFeedback());
-                    complaintResponse.setRating(c.getRating());
-
-                    return complaintResponse;
-
-
-                }).toList();
-
-        return ResponseEntity.ok(resultComplaints);
+        return complaintService.searchAllComplaints(page, query);
     }
 
 
+//    @PostMapping("/complaint/searchAll")
+//    public ResponseEntity<?> searchAllComplaints(@RequestBody @Valid SearchComplaintsRequest data){
+//
+//        List<Complaint> complaints = complaintRepository.findAll();
+//
+//
+//        if(complaints.isEmpty()){
+//            return new ResponseEntity<>(new ApiResponse(false, "No complaints found"), HttpStatus.NOT_FOUND);
+//        }
+//
+//
+//        String query = data.getQuery().toLowerCase();
+//
+//
+//
+//        List<ComplaintResponse> resultComplaints = complaints.stream()
+//                .filter(c ->
+//                        c.getCategory().name().toLowerCase().contains(query.toLowerCase()) ||
+//                                c.getComplaintDescription().toLowerCase().contains(query.toLowerCase()) ||
+//                                c.getStatus().name().toLowerCase().contains(query.toLowerCase()) ||
+//                                c.getBlock().name().toLowerCase().contains(query.toLowerCase()) ||
+//                                String.valueOf(c.getRoomNo()).contains(query))
+//                .map( c -> {
+//                    ComplaintResponse complaintResponse = new ComplaintResponse();
+//                    complaintResponse.setId(c.getId());
+//                    complaintResponse.setCategory(c.getCategory());
+//                    complaintResponse.setComplaintDescription(c.getComplaintDescription());
+//                    complaintResponse.setBlock(c.getBlock());
+//                    complaintResponse.setRoomNo(c.getRoomNo());
+//                    complaintResponse.setStatus(c.getStatus());
+//                    complaintResponse.setCreatedAt(c.getCreatedAt());
+//                    complaintResponse.setResolvedAt(c.getResolvedAt());
+//
+//                    complaintResponse.setEmailId(c.getUser().getEmailId());
+//                    complaintResponse.setFeedback(c.getFeedback());
+//                    complaintResponse.setRating(c.getRating());
+//
+//                    return complaintResponse;
+//
+//
+//                }).toList();
+//
+//        return ResponseEntity.ok(resultComplaints);
+//    }
+
+
+
+
+    //The long way to get all complaints
 //    @PostMapping("/user/search")
 //    public List<ComplaintResponse> searchAllComplaints(@RequestBody @Valid SearchUsersRequest data){
 //
@@ -256,8 +295,6 @@ public class ComplaintController {
 //
 //        return resultComplaints;
 //    }
-
-
 
 
 }

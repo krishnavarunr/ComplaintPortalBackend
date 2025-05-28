@@ -1,6 +1,7 @@
 package org.example.complaintportal.controller;
 
 import jakarta.validation.Valid;
+import org.example.complaintportal.enums.Status;
 import org.example.complaintportal.model.Complaint;
 import org.example.complaintportal.model.User;
 import org.example.complaintportal.payload.*;
@@ -17,6 +18,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
+@CrossOrigin(origins = "*")
 @RequestMapping("/api")
 public class ComplaintController {
 
@@ -161,7 +163,7 @@ public class ComplaintController {
     }
 
     @PostMapping("/complaint/searchAll")
-    public ResponseEntity<?> searchAllComplaints(@RequestBody @Valid SearchUsersRequest data){
+    public ResponseEntity<?> searchAllComplaints(@RequestBody @Valid SearchComplaintsRequest data){
 
         List<Complaint> complaints = complaintRepository.findAll();
 

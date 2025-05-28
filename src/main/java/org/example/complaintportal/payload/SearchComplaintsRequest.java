@@ -1,6 +1,11 @@
 package org.example.complaintportal.payload;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 public class SearchComplaintsRequest {
+
+    @NotBlank
     private String emailId;
     private String query;
 

@@ -8,7 +8,6 @@ import java.util.List;
 public class UserResponse {
     private String emailId;
     private String name;
-    private List<Complaint> complaints;
 
 
     public String getEmailId() {
@@ -23,14 +22,5 @@ public class UserResponse {
     }
     public void setName(String name) {
         this.name = name;
-    }
-
-
-    public List<Complaint> getComplaints() {
-        return complaints;
-    }
-
-    public void setComplaints(List<Complaint> complaints) {
-        this.complaints = complaints;
     }
 }

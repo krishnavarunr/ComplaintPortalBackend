@@ -1,23 +1,14 @@
 package org.example.complaintportal.controller;
 
-import jakarta.validation.Valid;
-import org.example.complaintportal.enums.Status;
-import org.example.complaintportal.model.Complaint;
-import org.example.complaintportal.model.User;
-import org.example.complaintportal.payload.*;
 import org.example.complaintportal.repository.ComplaintRepository;
-import org.example.complaintportal.repository.UserRepository;
-import org.example.complaintportal.service.ComplaintService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @CrossOrigin(origins = "*")
@@ -54,6 +45,38 @@ public class DashboardController {
             blockCountMap.put(block, count);
         }
         return ResponseEntity.ok(blockCountMap);
+
+    }
+
+    @GetMapping("/dashboard/category/resolved")
+    public ResponseEntity<?> getAverageResolvedTimeByCategory() {
+        List<Object[]> results = complaintRepository.getAverageResolvedTimeByCategory();
+        Map<String, BigDecimal> categoryAvgTimeMap = new HashMap<>();
+
+        for(Object[] result:results){
+            String category = result[0].toString();
+            BigDecimal avg_days = (BigDecimal) result[1];
+
+            categoryAvgTimeMap.put(category, avg_days);
+        }
+        return ResponseEntity.ok(categoryAvgTimeMap);
+
+
+    }
+
+    @GetMapping("/dashboard/block/resolved")
+    public ResponseEntity<?> getAverageResolvedTimeByBlock() {
+        List<Object[]> results = complaintRepository.getAverageResolvedTimeByBlock();
+        Map<String, BigDecimal> blockAvgTimeMap = new HashMap<>();
+
+        for(Object[] result:results){
+            String block = result[0].toString();
+            BigDecimal avg_days = (BigDecimal) result[1];
+
+            blockAvgTimeMap.put(block, avg_days);
+        }
+        return ResponseEntity.ok(blockAvgTimeMap);
+
 
     }
 }

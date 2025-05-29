@@ -57,6 +57,22 @@ public interface ComplaintRepository extends JpaRepository<Complaint, Long> {
    List<Object[]> countComplaintsByBlock();
 
 
+   @Query(value = """
+    SELECT category, ROUND(AVG(EXTRACT (EPOCH FROM (resolved_at - created_at)) / 86400),2) AS avg_days
+    FROM complaints WHERE status='RESOLVED'
+    GROUP BY category
+""", nativeQuery = true)
+   List<Object[]> getAverageResolvedTimeByCategory();
+
+   @Query(value = """
+    SELECT block, ROUND(AVG(EXTRACT (EPOCH FROM (resolved_at - created_at)) / 86400),2) AS avg_days
+    FROM complaints WHERE status='RESOLVED'
+    GROUP BY block
+""", nativeQuery = true)
+   List<Object[]> getAverageResolvedTimeByBlock();
+
+
+
 
 
 
